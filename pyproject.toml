@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py_cofe"
+version = "0.1.0"
+description = "COFE (Core rOot Feature Extraction): traits from photos of excavated crop roots"
+requires-python = ">=3.10"
+dependencies = ["numpy", "opencv-python-headless", "pandas", "openpyxl"]
+
+[project.optional-dependencies]
+manual = ["matplotlib"]
+test = ["pytest", "xlrd"]
+
+[project.scripts]
+cofe = "py_cofe.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
