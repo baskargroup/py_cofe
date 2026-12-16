@@ -1,20 +1,37 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "py_cofe"
-version = "0.1.0"
+dynamic = ["version"]
 description = "COFE (Core rOot Feature Extraction): traits from photos of excavated crop roots"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Zaki Jubery" }, { name = "Baskar Ganapathysubramanian" }]
 requires-python = ">=3.10"
-dependencies = ["numpy", "opencv-python-headless", "pandas", "openpyxl"]
+dependencies = [
+    "numpy>=1.26",
+    "opencv-python-headless>=4.8",
+    "pandas>=2.0",
+    "openpyxl>=3.1",
+]
 
 [project.optional-dependencies]
 manual = ["matplotlib"]
 test = ["pytest", "xlrd"]
 
+[project.urls]
+Repository = "https://github.com/znjubery/py_cofe"
+"MATLAB version" = "https://github.com/znjubery/Cofe"
+Paper = "https://doi.org/10.1104/pp.19.00752"
+
 [project.scripts]
 cofe = "py_cofe.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "py_cofe.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -4,7 +4,7 @@ import logging
 import sys
 import time
 
-from . import pipeline
+from . import __version__, pipeline
 from .imageio import list_images, read_image
 from .segment import PRESETS
 
@@ -31,6 +31,7 @@ def _click_soil_lines(folder, rotate):
 
 def _parser():
     parser = argparse.ArgumentParser(prog="cofe", description="Root traits from photos of excavated roots.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     common = argparse.ArgumentParser(add_help=False)

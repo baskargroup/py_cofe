@@ -1,4 +1,8 @@
-"""Compare with files produced by MATLAB COFE. Set COFE_MATLAB to the Cofe_v2 folder."""
+"""Compare with files produced by MATLAB COFE.
+
+Uses the data2test folder of this repository. Set COFE_MATLAB to a clone of the MATLAB
+version to also test the automatic segmentation on its second sample, data/.
+"""
 import os
 from pathlib import Path
 
@@ -12,7 +16,7 @@ from py_cofe.imageio import jpeg_round_trip, list_images, read_image, read_mask
 from py_cofe.segment import Preset, crop_at_soil_line, segment_root
 from py_cofe.traits import trim
 
-ROOT = Path(os.environ.get("COFE_MATLAB", Path(__file__).parents[2] / "Cofe_v2")) / "data2test"
+ROOT = Path(os.environ.get("COFE_MATLAB", Path(__file__).parents[1])) / "data2test"
 PHOTOS, OUTPUT = ROOT / "sampleinput" / "sample_photo_jpeg", ROOT / "sampleoutput"
 pytestmark = pytest.mark.skipif(not OUTPUT.exists(), reason="MATLAB reference data not found")
 
@@ -49,8 +53,10 @@ def test_traits(tmp_path, command):
 
 
 def test_automatic_calibration_covers_the_matlab_masks():
-    """Two different backdrops; the automatic mask must contain the hand-tuned one."""
+    """The automatic mask must contain the hand-tuned one."""
     for folder in (OUTPUT, ROOT.parent / "data" / "sampleoutput"):
+        if not folder.exists():
+            continue
         masks = {path.name: read_mask(path) for path in list_images(folder / "segmentedimages")}
         images = {name: read_image(folder / "croppedimages" / name) for name in masks}
         preset = Preset(fit_color_rule(images.values()))

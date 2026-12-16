@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "py_cofe: Core Root Feature Extraction in Python"
+type: software
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/znjubery/py_cofe"
+authors:
+  - {family-names: Jubery, given-names: Zaki}
+  - {family-names: Ganapathysubramanian, given-names: Baskar}
+preferred-citation:
+  type: article
+  title: "Shared Genetic Control of Root System Architecture between Zea mays and Sorghum bicolor"
+  doi: 10.1104/pp.19.00752
+  journal: "Plant Physiology"
+  volume: 182
+  issue: 2
+  start: 977
+  end: 991
+  year: 2020
+  authors:
+    - {family-names: Zheng, given-names: Zihao}
+    - {family-names: Hey, given-names: Stefan}
+    - {family-names: Jubery, given-names: Talukder}
+    - {family-names: Liu, given-names: Huyu}
+    - {family-names: Yang, given-names: Yu}
+    - {family-names: Coffey, given-names: Lisa}
+    - {family-names: Miao, given-names: Chenyong}
+    - {family-names: Sigmon, given-names: Brandi}
+    - {family-names: Schnable, given-names: James C.}
+    - {family-names: Hochholdinger, given-names: Frank}
+    - {family-names: Ganapathysubramanian, given-names: Baskar}
+    - {family-names: Schnable, given-names: Patrick S.}
