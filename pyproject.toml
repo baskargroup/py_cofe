@@ -33,5 +33,8 @@ cofe = "py_cofe.cli:main"
 [tool.setuptools.dynamic]
 version = { attr = "py_cofe.__version__" }
 
+[tool.setuptools.package-data]
+py_cofe = ["explorer.html"]
+
 [tool.setuptools.packages.find]
 where = ["src"]

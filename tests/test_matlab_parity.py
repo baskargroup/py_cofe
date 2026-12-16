@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from py_cofe import pipeline
+from py_cofe import explorer, pipeline
 from py_cofe.calibrate import fit_color_rule
 from py_cofe.imageio import jpeg_round_trip, list_images, read_image, read_mask
 from py_cofe.segment import Preset, crop_at_soil_line, segment_root
@@ -64,3 +64,20 @@ def test_automatic_calibration_covers_the_matlab_masks():
             ours = segment_root(images[name], preset)
             assert (ours & matlab).sum() > 0.98 * matlab.sum(), name
             assert (ours & matlab).sum() > 0.75 * (ours | matlab).sum(), name
+
+
+def test_explorer_page(tmp_path):
+    import json
+    annotation = ROOT / "sampleinput" / "sample_annotation.xlsx"
+    settings = pipeline.Settings()
+    pipeline.run(PHOTOS, annotation, tmp_path, "rep1", settings)
+    page = explorer.build(PHOTOS, tmp_path, "Roots </script> & more", settings).read_text(encoding="utf-8")
+    line = next(line for line in page.splitlines() if line.startswith("const DATA = "))
+    data = json.loads(line.removeprefix("const DATA = ").removesuffix(";"))
+    assert [plant["id"] for plant in data["plants"]] == ["17-1464-rep1-1", "17-1373-rep1-1"]
+    view = data["plants"][0]["views"][0]
+    assert view["start"] == 433  # first row below the soil line, as in test_crop
+    depth = view["values"][data["traits"].index("Depth")]
+    assert (view["bottom"] - view["top"]) / view["scale"] == pytest.approx(depth, rel=1e-3)
+    assert page.count('type="text/plain" id="photo-') == 4
+    assert "http://" not in page.replace("http://www.w3.org/2000/svg", "") and "https://" not in page

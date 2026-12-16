@@ -1,10 +1,10 @@
-"""Command line: cofe run | crop | extract."""
+"""Command line: cofe run | crop | extract | explore."""
 import argparse
 import logging
 import sys
 import time
 
-from . import __version__, pipeline
+from . import __version__, explorer, pipeline
 from .imageio import list_images, read_image
 from .segment import PRESETS
 
@@ -64,6 +64,13 @@ def _parser():
     commands.add_parser("crop", parents=[common, photo], help="only crop photos at the soil line")
     extract = commands.add_parser("extract", parents=[common, traits], help="traits from cropped images")
     extract.add_argument("--segmented", action="store_true", help="the images are black and white root masks")
+    explore = commands.add_parser("explore", help="one web page to explore the results of a run")
+    explore.add_argument("images", help="folder with the photos")
+    explore.add_argument("output", help="results folder of cofe run; explorer.html is written there")
+    explore.add_argument("--title", default="Root traits", help="title of the page")
+    explore.add_argument("--rotate", action="store_true", help="if cofe run was used with --rotate")
+    explore.add_argument("--marker-cm", type=float, default=5.0, help="the value used with cofe run")
+    explore.add_argument("--workers", type=int, default=0, help="images processed at once (default: up to 8)")
     return parser
 
 
@@ -85,6 +92,9 @@ def main(argv=None):
     )
     soil_rows = _click_soil_lines(args.images, args.rotate) if getattr(args, "manual", False) else None
 
+    if args.command == "explore":
+        explorer.build(args.images, args.output, args.title, settings)
+        return 0
     if args.command == "crop":
         failed = pipeline.crop_folder(args.images, args.output, settings, soil_rows)
     elif args.command == "run":

@@ -19,7 +19,7 @@ MATLAB results ([details](#agreement-with-matlab-cofe)). New in this version:
 
 **Contents:** [Requirements](#requirements) · [Installation](#installation) ·
 [Quick start](#quick-start) · [Taking the photos](#taking-the-photos) ·
-[Annotation file](#annotation-file) · [Results](#results) · [Traits](#traits) ·
+[Annotation file](#annotation-file) · [Results](#results) · [Sharing results](#sharing-results) · [Traits](#traits) ·
 [Commands and options](#commands-and-options) · [How it works](#how-it-works) ·
 [Troubleshooting](#troubleshooting) · [Agreement with MATLAB COFE](#agreement-with-matlab-cofe) ·
 [Development](#development) · [Citation](#citation) · [License](#license)
@@ -124,6 +124,18 @@ Sheets in `traits.xlsx`:
 
 A plant needs both photos. In `Plants`, a trait is empty if either view has no value for it.
 
+## Sharing results
+
+```bash
+cofe explore PHOTOS RESULTS --title "Maize roots, 2026"
+```
+
+writes `RESULTS/explorer.html`, a single file that opens in any browser without internet or
+installation. It shows both photos of every plant with the measured root, the trimmed roots and the
+main traits drawn on them, next to charts by genotype and the full trait table. It contains reduced
+photos of all plants, about 0.2 MB per plant. Use the same `--rotate` and `--marker-cm` as in
+`cofe run`, and do not use `--no-images` there.
+
 ## Traits
 
 ![Traits drawn on a trimmed root, and the adjusted depth](docs/figures/traits.png)
@@ -153,6 +165,7 @@ one with the highest heritability.
 |---|---|
 | `cofe run PHOTOS RESULTS` | photos to traits |
 | `cofe crop PHOTOS CROPPED` | only crop at the soil line |
+| `cofe explore PHOTOS RESULTS` | one web page to explore and share the results of `cofe run`, see [below](#sharing-results) |
 | `cofe extract CROPPED RESULTS` | traits from cropped photos, or with `--segmented` from black and white masks |
 
 Options of `run` and `extract`:
@@ -247,7 +260,7 @@ python docs/make_figures.py    # redraws the figures above
 
 | Path | Content |
 |---|---|
-| `src/py_cofe/` | `segment.py` soil line and masks, `calibrate.py` colour rule and scale, `color.py` fast colour lookup, `traits.py` trimming and traits, `pipeline.py` batch processing and tables, `qc.py` check pictures, `cli.py` commands |
+| `src/py_cofe/` | `segment.py` soil line and masks, `calibrate.py` colour rule and scale, `color.py` fast colour lookup, `traits.py` trimming and traits, `pipeline.py` batch processing and tables, `qc.py` check pictures, `explorer.py` and `explorer.html` web page, `cli.py` commands |
 | `tests/` | tests on synthetic shapes, and against MATLAB output |
 | `data2test/` | sample photos, annotation and MATLAB output |
 | `docs/` | figures and the script that draws them |

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Root traits</title>
+<style>
+:root {
+  --ink: #16262e; --soft: #51656e; --line: #cfdce0; --paper: #ffffff; --cloth: #e6f3f6;
+  --soil: #c8102e; --mark: #0072b2; --pick: #d55e00; --quiet: #b4c4ca;
+  --measured: #ffe600; --removed: #ff3db5; --depth: #ffffff; --width: #ff7a1a; --angle: #7dff9b;
+  font-family: "Avenir Next", Seravek, "Segoe UI", "Noto Sans", Ubuntu, sans-serif;
+  color: var(--ink); background: var(--paper); font-size: 15px; line-height: 1.45;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+header { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; padding: 18px 28px 14px; }
+h1 { font-size: 27px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 19px; font-weight: 600; margin: 0; }
+header p { margin: 0; color: var(--soft); flex: 1 1 320px; }
+button, select, input { font: inherit; color: inherit; }
+button, select, input[type=search] { border: 1px solid var(--quiet); background: var(--paper); border-radius: 4px; padding: 5px 10px; min-height: 34px; }
+button { cursor: pointer; }
+button:hover, select:hover { border-color: var(--ink); }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.soil { height: 9px; background: var(--soil); }
+main { display: grid; grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); }
+.side { padding: 18px 22px 24px 28px; background: var(--cloth); }
+.plant { padding: 18px 28px 24px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.field { display: grid; gap: 3px; font-size: 13px; color: var(--soft); flex: 1 1 150px; min-width: 0; }
+.field > * { color: var(--ink); font-size: 15px; width: 100%; }
+.side .row + .row { margin-top: 10px; }
+.tabs { margin-top: 18px !important; gap: 0; }
+.tabs button { border-radius: 0; flex: 1; }
+.tabs button:first-child { border-radius: 4px 0 0 4px; } .tabs button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+#chart { width: 100%; display: block; margin-top: 10px; }
+#chart text { font-size: 12px; fill: var(--soft); } #chart .name { fill: var(--ink); }
+#chart .grid { stroke: var(--line); } #chart .median { stroke: var(--ink); stroke-width: 3; pointer-events: none; } #chart .halo { stroke: var(--cloth); stroke-width: 7; pointer-events: none; }
+#chart circle.dot { fill: var(--mark); stroke: var(--cloth); stroke-width: 1; cursor: pointer; }
+#chart circle.out { fill: var(--quiet); opacity: .55; }
+#chart circle.picked { fill: var(--pick); stroke: var(--ink); stroke-width: 1.5; }
+.hint { font-size: 13px; color: var(--soft); margin: 6px 0 0; }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--ink); color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 13px; max-width: 260px; }
+.top { justify-content: space-between; margin-bottom: 12px; }
+.top p { margin: 0; color: var(--soft); }
+.photos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+figure { margin: 0; min-width: 0; }
+figcaption { font-size: 13px; color: var(--soft); margin-top: 4px; }
+.view { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: #0e1a20; overflow: hidden; cursor: zoom-in; }
+.view canvas, .view svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.view svg { overflow: hidden; }
+.layers { margin: 12px 0 18px; gap: 6px 18px; }
+.layers label { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; min-height: 30px; }
+.swatch { width: 18px; height: 10px; border: 1px solid var(--ink); }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; padding-bottom: 6px; }
+th, td { text-align: right; padding: 4px 10px; border-bottom: 1px solid var(--line); font-weight: 400; white-space: nowrap; }
+thead th { color: var(--soft); font-size: 13px; }
+th:first-child { text-align: left; padding-left: 0; width: 40%; white-space: normal; }
+tbody button { border: 0; background: none; padding: 0; min-height: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--quiet); text-underline-offset: 3px; }
+tbody tr.on { background: var(--cloth); }
+td.rank { width: 150px; } td.rank svg { display: block; width: 130px; height: 14px; margin-left: auto; }
+.scroll { overflow-x: auto; }
+.all { padding: 20px 28px 30px; border-top: 1px solid var(--line); }
+#gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+#gallery button { padding: 0; border: 0; border-radius: 0; background: none; text-align: left; font-size: 13px; line-height: 1.35; min-width: 0; content-visibility: auto; contain-intrinsic-size: 150px 140px; }
+#gallery img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: var(--cloth); }
+#gallery button[aria-current=true] img { outline: 4px solid var(--pick); outline-offset: -4px; }
+#gallery span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#gallery .sub { color: var(--soft); }
+details { padding: 18px 28px; border-top: 1px solid var(--line); max-width: 80ch; }
+summary { cursor: pointer; font-size: 19px; font-weight: 600; }
+dialog { width: 100vw; height: 100vh; max-width: none; max-height: none; border: 0; padding: 0; background: #0e1a20; color: #fff; overflow: hidden; }
+dialog .bar { position: absolute; z-index: 2; left: 16px; right: 16px; top: 12px; display: flex; gap: 10px; align-items: center; }
+dialog .bar span { background: rgba(14, 26, 32, .8); padding: 5px 10px; margin-right: auto; }
+dialog button { color: var(--ink); }
+#stage { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+#stage .view { position: absolute; transform-origin: 0 0; cursor: inherit; }
+@media (max-width: 1050px) { main { grid-template-columns: 1fr; } .side { padding-right: 28px; } .plant { grid-row: 1; } }
+@media (max-width: 640px) { .photos { grid-template-columns: 1fr; } header, .side, .plant, .all, details { padding-left: 16px; padding-right: 16px; } td.rank, th.rank { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <p id="count"></p>
+  <button id="download">Download table (CSV)</button>
+</header>
+<div class="soil"></div>
+<main>
+  <section class="side" aria-label="Compare plants">
+    <div class="row">
+      <label class="field">Genotype <select id="genotype"></select></label>
+      <label class="field">Find plant or photo <input type="search" id="search" placeholder="9001-1 or 8361"></label>
+    </div>
+    <div class="row">
+      <label class="field">Trait <select id="trait"></select></label>
+      <label class="field">View <select id="which"><option value="lg">Larger photo</option><option value="sm">Smaller photo</option></select></label>
+    </div>
+    <div class="row tabs" role="group" aria-label="Chart">
+      <button id="byGenotype" aria-pressed="true">By genotype</button>
+      <button id="byTrait" aria-pressed="false">Against another trait</button>
+    </div>
+    <div class="row" id="secondRow" hidden><label class="field">Horizontal axis <select id="second"></select></label></div>
+    <svg id="chart" role="img"></svg>
+    <p class="hint" id="chartHint"></p>
+  </section>
+  <section class="plant" aria-label="Selected plant">
+    <div class="row top">
+      <div><h2 id="plantName"></h2><p id="plantInfo"></p></div>
+      <div class="row"><button id="previous">Previous plant</button><button id="next">Next plant</button></div>
+    </div>
+    <div class="photos" id="photos"></div>
+    <div class="row layers" id="layers" role="group" aria-label="Drawn on the photos"></div>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Trait</th><th scope="col">Photo 1</th><th scope="col">Photo 2</th><th scope="col" class="rank">Among all plants</th></tr></thead>
+      <tbody id="traits"></tbody>
+    </table></div>
+    <p class="hint">Select a trait name to show it in the chart. In the last column the line spans all plants and the dot is the larger value of this plant.</p>
+  </section>
+</main>
+<section class="all" aria-label="All plants">
+  <div class="row"><h2 id="galleryTitle" style="flex:1 1 300px"></h2>
+    <label class="row">Order <select id="order"><option value="id">Plant number</option><option value="high">Highest first</option><option value="low">Lowest first</option></select></label></div>
+  <div id="gallery"></div>
+</section>
+<details>
+  <summary>How to read these data</summary>
+  <p>Each root was photographed twice: between the rows (photo 1) and turned by 90 degrees, within the row (photo 2). Roots are not round, so each trait is given as the larger and the smaller of the two photos, as in Zheng et al. 2020, Plant Physiology 182: 977–991.</p>
+  <p>The photo is cut just below the red soil line. The root is separated from the cloth by colour, and stray roots are trimmed before measuring. Depth is therefore the depth of the trimmed root, not of the longest root.</p>
+  <p>Lengths are scaled with the orange cap, taken as <span id="cap"></span> cm wide. If its true width differs, all lengths change by the same factor.</p>
+  <p>Some angles and adjusted depths are empty because the root shape does not allow the calculation. A plant has a larger and smaller value only if both photos have one.</p>
+  <p>The photos on this page are reduced in size. Measurements were made on the full photos with py_cofe.</p>
+</details>
+<dialog id="zoom" aria-label="Enlarged photo"><div class="bar"><span id="zoomName"></span><button id="zoomReset">Fit to window</button><button id="zoomClose">Close</button></div><div id="stage"></div></dialog>
+<div id="tip" hidden></div>
+<!--PICTURES-->
+<script>
+"use strict";
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const INFO = {
+  Depth: ["Depth", "cm"], Area: ["Root area", "cm²"], ConArea: ["Convex hull area", "cm²"], Solidity: ["Solidity", ""],
+  CofMass: ["Depth of centre of mass", "cm"], RCofMass: ["Centre of mass, relative to depth", ""], MedWidth: ["Median width", "cm"],
+  MaxWidth: ["Maximum width", "cm"], LofMaxWidth: ["Depth of widest row", "cm"], RelLofMaxWidth: ["Widest row, relative to depth", ""],
+  DAtMaxWidthL: ["Density in widest row", ""], DAtMaxWidthZ: ["Density just above widest row", ""], WPA: ["Width profile angle", "°"],
+  La: ["Left angle (negative)", "°"], Ra: ["Right angle", "°"], PWPA: ["Width profile angle, uncentred", "°"], BWidth: ["Width at soil line", "pixels"],
+  MeanWidth: ["Mean width", "cm"], ModeWidth: ["Most common width", "cm"]
+};
+for (let i = 1; i < 9; i++) INFO["ADepth_0" + i] = [`Adjusted depth, ${i * 10}% density`, "cm"];
+const label = t => INFO[t] ? INFO[t][0] : t, unit = t => INFO[t] ? INFO[t][1] : "";
+const withUnit = t => label(t) + (unit(t) ? ` (${unit(t)})` : "");
+const format = v => v == null ? "–" : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 3 ? v.toFixed(1) : v.toFixed(2);
+const P = DATA.plants, T = DATA.traits;
+const LAYERS = [
+  ["measured", "Measured root", "--measured", true], ["removed", "Trimmed away", "--removed", true],
+  ["depth", "Depth", "--depth", true], ["width", "Maximum width", "--width", true], ["angles", "Root angles", "--angle", false],
+  ["photo", "Photo", null, true]];
+const on = Object.fromEntries(LAYERS.map(l => [l[0], l[3]]));
+const state = { plant: 0, trait: "Depth", second: "MaxWidth", which: "lg", genotype: "", search: "", chart: "genotype", order: "id" };
+const value = (p, t) => p[state.which][T.indexOf(t)];
+const shown = p => (!state.genotype || p.genotype === state.genotype) &&
+  (!state.search || [p.id, ...p.views.map(v => v.name)].some(s => s.toLowerCase().includes(state.search)));
+const SVG = "http://www.w3.org/2000/svg";
+function el(parent, tag, attributes = {}, text) {
+  const node = document.createElementNS(SVG, tag);
+  for (const k in attributes) node.setAttribute(k, attributes[k]);
+  if (text != null) node.textContent = text;
+  parent.append(node); return node;
+}
+function html(tag, properties = {}, ...children) { const n = Object.assign(document.createElement(tag), properties); n.append(...children); return n; }
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/* pictures */
+const cache = new Map();
+function picture(kind, i, j) {
+  const key = `${kind}-${i}-${j}`;
+  if (!cache.has(key)) {
+    if (cache.size > 24) cache.delete(cache.keys().next().value);
+    const image = new Image();
+    image.src = `data:image/${kind === "mask" ? "png" : "webp"};base64,` + $(key).textContent;
+    cache.set(key, image.decode().then(() => image));
+  }
+  return cache.get(key);
+}
+const rgb = hex => [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16));
+async function paint(canvas, i, j) {
+  const job = canvas.job = {};
+  const [photo, mask] = await Promise.all([picture("photo", i, j), picture("mask", i, j)]);
+  if (canvas.job !== job) return;
+  const w = canvas.width = photo.naturalWidth, h = canvas.height = photo.naturalHeight, c = canvas.getContext("2d", { willReadFrequently: true });
+  c.drawImage(mask, 0, 0);
+  const m = c.getImageData(0, 0, w, h).data, level = new Uint8Array(w * h);
+  for (let k = 0; k < level.length; k++) level[k] = m[4 * k] > 190 ? 2 : m[4 * k] > 60 ? 1 : 0;
+  c.clearRect(0, 0, w, h);
+  if (on.photo) c.drawImage(photo, 0, 0); else { c.fillStyle = "#0e1a20"; c.fillRect(0, 0, w, h); }
+  const image = c.getImageData(0, 0, w, h), d = image.data, yes = rgb(css("--measured")), no = rgb(css("--removed"));
+  const set = (k, color) => { d[4 * k] = color[0]; d[4 * k + 1] = color[1]; d[4 * k + 2] = color[2]; };
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const k = y * w + x;
+    if (level[k] === 1 && on.removed) set(k, no);
+    else if (level[k] === 2 && on.measured) {
+      if (!on.photo) set(k, [255, 255, 255]);
+      else if (level[k - 1] < 2 || level[k + 1] < 2 || level[k - w] < 2 || level[k + w] < 2) set(k, yes);
+    }
+  }
+  c.putImageData(image, 0, 0);
+}
+function drawLines(svg, view) {
+  svg.replaceChildren(); svg.setAttribute("viewBox", `0 0 ${view.w} ${view.h}`);
+  const line = (x1, y1, x2, y2, color) => {
+    for (const [stroke, width] of [["#0e1a20", 26], [css(color), 13]])
+      el(svg, "line", { x1, y1, x2, y2, stroke, "stroke-linecap": "round" }).style.strokeWidth = `calc(${width}px * var(--thin, 1))`;
+  };
+  const [a, b, y] = view.widest;
+  if (on.depth) { const x = Math.max(a - 330, 60); line(x, view.top, x, view.bottom, "--depth"); line(x - 60, view.top, x + 60, view.top, "--depth"); line(x - 60, view.bottom, x + 60, view.bottom, "--depth"); }
+  if (on.width) line(a, y, b, y, "--width");
+  if (on.angles) view.angles.forEach(l => line(...l, "--angle"));
+}
+function makeView(i, j, tag = "button") {
+  const view = P[i].views[j], canvas = html("canvas"), box = html(tag, { className: "view" }, canvas), svg = el(box, "svg");
+  box.style.aspectRatio = `${view.w} / ${view.h}`;
+  box.redraw = () => { paint(canvas, i, j); drawLines(svg, view); };
+  box.redraw(); return box;
+}
+
+/* selected plant */
+let views = [];
+function showPlant() {
+  const p = P[state.plant], sameKind = P.filter(q => q.genotype === p.genotype).length;
+  $("plantName").textContent = "Plant " + p.id;
+  $("plantInfo").textContent = `${p.genotype}, one of ${sameKind} ${sameKind === 1 ? "plant" : "plants"} of this genotype`;
+  views = p.views.map((view, j) => {
+    const box = makeView(state.plant, j);
+    box.setAttribute("aria-label", `Enlarge photo ${j + 1}, ${view.name}`);
+    box.onclick = () => openZoom(state.plant, j);
+    return box;
+  });
+  $("photos").replaceChildren(...views.map((box, j) => html("figure", {}, box,
+    html("figcaption", { textContent: `Photo ${j + 1}, ${j ? "within the row" : "between rows"}: ${p.views[j].name}` }))));
+  showTraits();
+  history.replaceState(null, "", "#" + encodeURIComponent(p.id));
+}
+const ranges = {};
+for (const which of ["lg", "sm"]) ranges[which] = T.map((_, k) => { const v = P.map(p => p[which][k]).filter(x => x != null).sort((a, b) => a - b); return [v[0], v[v.length - 1], v]; });
+function showTraits() {
+  const p = P[state.plant];
+  $("traits").replaceChildren(...T.map((t, k) => {
+    const name = html("button", { textContent: withUnit(t), title: t }); name.onclick = () => { state.trait = t; $("trait").value = t; update(); };
+    const rank = html("td", { className: "rank" }), svg = el(rank, "svg", { viewBox: "0 0 130 14" }), [lo, hi, all] = ranges.lg[k];
+    el(svg, "line", { x1: 6, x2: 124, y1: 7, y2: 7, stroke: css("--quiet"), "stroke-width": 2 });
+    if (p.lg[k] != null) {
+      el(svg, "circle", { cx: 6 + 118 * (hi > lo ? (p.lg[k] - lo) / (hi - lo) : .5), cy: 7, r: 5, fill: css("--pick") });
+      rank.title = `Larger value ${format(p.lg[k])}; all plants ${format(lo)} to ${format(hi)}, median ${format(median(all))}`;
+    }
+    const row = html("tr", { className: t === state.trait ? "on" : "" }, html("th", { scope: "row" }, name),
+      ...p.views.map(v => html("td", { textContent: format(v.values[k]) })), rank);
+    return row;
+  }));
+}
+const median = v => v.length ? (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 : null;
+
+/* chart */
+function ticks(lo, hi, n) {
+  const raw = (hi - lo) / n || 1, power = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(k => k * power).find(s => s >= raw), out = [];
+  for (let k = Math.ceil(lo / step); k * step <= hi + 1e-9; k++) out.push(+(k * step).toPrecision(10));
+  return out;
+}
+const extent = values => { const lo = Math.min(...values), hi = Math.max(...values), pad = (hi - lo || 1) * .04; return [lo - pad, hi + pad]; };
+function dot(svg, i, x, y, text) {
+  const node = el(svg, "circle", { class: "dot" + (shown(P[i]) ? "" : " out") + (i === state.plant ? " picked" : ""), cx: x, cy: y, r: i === state.plant ? 7 : 4.5 });
+  node.onclick = () => select(i);
+  node.onpointermove = e => { tip.hidden = false; tip.textContent = text; tip.style.left = Math.min(e.clientX + 14, innerWidth - 270) + "px"; tip.style.top = e.clientY + 14 + "px"; };
+  node.onpointerleave = () => tip.hidden = true;
+  return node;
+}
+const tip = $("tip");
+function showChart() {
+  const svg = $("chart"), W = Math.max(svg.parentElement.clientWidth - 50, 280), byGenotype = state.chart === "genotype";
+  svg.replaceChildren(); tip.hidden = true;
+  const rows = P.map((p, i) => ({ i, p, v: value(p, state.trait), x: value(p, state.second) })).filter(r => r.v != null && (byGenotype || r.x != null));
+  const missing = P.length - rows.length, medians = [];
+  let H;
+  if (byGenotype) {
+    const groups = [...new Set(P.map(p => p.genotype))].map(g => {
+      const r = rows.filter(r => r.p.genotype === g); return { g, r, m: median(r.map(r => r.v).sort((a, b) => a - b)) };
+    }).sort((a, b) => (b.m ?? -Infinity) - (a.m ?? -Infinity));
+    const rowH = 42, left = 8, right = W - 8, [lo, hi] = extent(rows.map(r => r.v)), X = v => left + (v - lo) / (hi - lo) * (right - left);
+    H = groups.length * rowH + 40;
+    for (const t of ticks(lo, hi, 5)) { el(svg, "line", { class: "grid", x1: X(t), x2: X(t), y1: 4, y2: H - 36 }); el(svg, "text", { x: X(t), y: H - 22, "text-anchor": "middle" }, t); }
+    el(svg, "text", { x: W / 2, y: H - 4, "text-anchor": "middle" }, withUnit(state.trait));
+    groups.forEach((group, k) => {
+      const y = k * rowH + 30, placed = [];
+      el(svg, "text", { class: "name", x: left, y: y - 14 }, `${group.g}  (${group.r.length})`);
+      for (const r of group.r.sort((a, b) => a.v - b.v)) {
+        const x = X(r.v); let dy = 0;
+        for (const tryY of [0, 5, -5, 9, -9]) { dy = tryY; if (!placed.some(q => Math.hypot(q[0] - x, q[1] - tryY) < 7)) break; }
+        placed.push([x, dy]); r.cx = x; r.cy = y + dy * .8;
+      }
+      if (group.r.length > 1) medians.push({ x1: X(group.m), x2: X(group.m), y1: y - 11, y2: y + 11 });
+    });
+  } else {
+    H = 400; const left = 44, right = W - 8, bottom = H - 42, [ylo, yhi] = extent(rows.map(r => r.v)), [xlo, xhi] = extent(rows.map(r => r.x));
+    const X = v => left + (v - xlo) / (xhi - xlo) * (right - left), Y = v => bottom - (v - ylo) / (yhi - ylo) * (bottom - 24);
+    for (const t of ticks(ylo, yhi, 6)) { el(svg, "line", { class: "grid", x1: left, x2: right, y1: Y(t), y2: Y(t) }); el(svg, "text", { x: left - 6, y: Y(t) + 4, "text-anchor": "end" }, t); }
+    for (const t of ticks(xlo, xhi, 5)) el(svg, "text", { x: X(t), y: bottom + 18, "text-anchor": "middle" }, t);
+    el(svg, "text", { x: 0, y: 12 }, withUnit(state.trait)); el(svg, "text", { x: (left + right) / 2, y: H - 6, "text-anchor": "middle" }, withUnit(state.second));
+    for (const r of rows) { r.cx = X(r.x); r.cy = Y(r.v); }
+  }
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("aria-label", byGenotype ? `${label(state.trait)} of every plant, by genotype` : `${label(state.trait)} against ${label(state.second)}`);
+  rows.sort((a, b) => (a.i === state.plant) - (b.i === state.plant) || shown(a.p) - shown(b.p));
+  for (const r of rows) dot(svg, r.i, r.cx, r.cy, `Plant ${r.p.id}, ${r.p.genotype}. ${withUnit(state.trait)}: ${format(r.v)}` + (byGenotype ? "" : `. ${withUnit(state.second)}: ${format(r.x)}`));
+  for (const m of medians) { el(svg, "line", { class: "halo", ...m }); el(svg, "line", { class: "median", ...m }); }
+  $("chartHint").textContent = "Each dot is a plant; select one to see its photos." + (byGenotype ? " The upright line is the genotype median." : "") + (missing ? ` ${missing} plants have no value here.` : "");
+}
+
+/* gallery */
+const tiles = P.map((p, i) => { const b = html("button", {}, html("img", { alt: "", loading: "lazy" }), html("span"), html("span", { className: "sub" })); b.onclick = () => { select(i); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }; return b; });
+const watcher = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { const i = tiles.indexOf(e.target); e.target.firstChild.src = "data:image/webp;base64," + $(`thumb-${i}-0`).textContent; watcher.unobserve(e.target); } }), { rootMargin: "400px" });
+tiles.forEach(t => watcher.observe(t));
+function ordered() {
+  const list = P.map((_, i) => i).filter(i => shown(P[i]));
+  if (state.order !== "id") { const s = state.order === "high" ? -1 : 1; list.sort((a, b) => { const x = value(P[a], state.trait), y = value(P[b], state.trait); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : s * (x - y); }); }
+  return list;
+}
+function showGallery() {
+  const list = ordered();
+  $("galleryTitle").textContent = list.length === P.length ? `All ${P.length} plants` : list.length ? `${list.length} of ${P.length} plants` : "No plant matches. Clear the search or choose another genotype.";
+  $("gallery").replaceChildren(...list.map(i => {
+    const t = tiles[i], v = value(P[i], state.trait);
+    t.children[1].textContent = `${P[i].id}, ${format(v)} ${v == null ? "" : unit(state.trait)}`; t.children[2].textContent = P[i].genotype;
+    t.setAttribute("aria-current", i === state.plant); return t;
+  }));
+}
+function select(i) { state.plant = i; showPlant(); showChart(); tiles.forEach((t, k) => t.setAttribute("aria-current", k === i)); }
+function step(by) { const list = ordered(); if (!list.length) return; const at = list.indexOf(state.plant); select(list[at < 0 ? 0 : (at + by + list.length) % list.length]); }
+function update() { showChart(); showTraits(); showGallery(); }
+function filter() { const list = ordered(); if (list.length && !shown(P[state.plant])) { state.plant = list[0]; showPlant(); } update(); }
+
+/* enlarged photo */
+const zoom = { k: 1, x: 0, y: 0, box: null, view: null };
+function place() { zoom.box.style.transform = `translate(${zoom.x}px,${zoom.y}px) scale(${zoom.k})`; zoom.box.style.setProperty("--thin", 1 / zoom.k); }
+function fit() { const v = zoom.view, w = Math.min(innerWidth, innerHeight * v.w / v.h); zoom.box.style.width = w + "px"; zoom.k = 1; zoom.x = (innerWidth - w) / 2; zoom.y = (innerHeight - w * v.h / v.w) / 2; place(); }
+function openZoom(i, j) {
+  zoom.view = P[i].views[j]; zoom.box = makeView(i, j, "div"); $("stage").replaceChildren(zoom.box);
+  $("zoomName").textContent = `Plant ${P[i].id}, ${zoom.view.name}. Scroll to zoom, drag to move.`; $("zoom").showModal(); fit();
+}
+$("stage").onwheel = e => { e.preventDefault(); const k = Math.min(8, Math.max(1, zoom.k * Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0015)))), f = k / zoom.k; zoom.x = e.clientX - (e.clientX - zoom.x) * f; zoom.y = e.clientY - (e.clientY - zoom.y) * f; zoom.k = k; place(); };
+$("stage").onpointerdown = e => { $("stage").setPointerCapture(e.pointerId); zoom.drag = [e.clientX - zoom.x, e.clientY - zoom.y]; };
+$("stage").onpointermove = e => { if (zoom.drag) { zoom.x = e.clientX - zoom.drag[0]; zoom.y = e.clientY - zoom.drag[1]; place(); } };
+$("stage").onpointerup = $("stage").onpointercancel = () => zoom.drag = null;
+$("zoomClose").onclick = () => $("zoom").close(); $("zoomReset").onclick = fit;
+
+/* controls */
+document.title = $("title").textContent = DATA.title;
+$("cap").textContent = DATA.marker;
+$("count").textContent = `${P.length} plants, ${P.length * 2} photos, ${new Set(P.map(p => p.genotype)).size} genotypes, ${T.length} traits`;
+$("genotype").append(html("option", { value: "", textContent: "All genotypes" }), ...[...new Set(P.map(p => p.genotype))].sort().map(g => html("option", { value: g, textContent: g })));
+for (const id of ["trait", "second"]) { $(id).append(...T.map(t => html("option", { value: t, textContent: withUnit(t) }))); $(id).value = state[id]; }
+$("layers").append(...LAYERS.map(([key, name, color]) => {
+  const input = html("input", { type: "checkbox", checked: on[key] }); input.onchange = () => { on[key] = input.checked; views.forEach(v => v.redraw()); };
+  const item = html("label", {}, input); if (color) { const s = html("span", { className: "swatch" }); s.style.background = css(color); item.append(s); } item.append(name); return item;
+}));
+for (const id of ["trait", "second", "which", "order"]) $(id).onchange = e => { state[id] = e.target.value; update(); };
+$("genotype").onchange = e => { state.genotype = e.target.value; filter(); };
+$("search").oninput = e => { state.search = e.target.value.trim().toLowerCase(); filter(); };
+for (const [id, chart] of [["byGenotype", "genotype"], ["byTrait", "trait"]]) $(id).onclick = () => { state.chart = chart; $("byGenotype").setAttribute("aria-pressed", chart === "genotype"); $("byTrait").setAttribute("aria-pressed", chart === "trait"); $("secondRow").hidden = chart === "genotype"; showChart(); };
+$("previous").onclick = () => step(-1); $("next").onclick = () => step(1);
+addEventListener("keydown", e => { if (/INPUT|SELECT/.test(e.target.tagName) || $("zoom").open) return; if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+let resizing; addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(showChart, 150); });
+$("download").onclick = () => {
+  const quote = v => v == null ? "" : /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
+  const rows = [["Genotype", "Plant", "Photo1", "Photo2", ...T.flatMap(t => ["lg" + t, "sm" + t])], ...ordered().map(i => P[i]).map(p => [p.genotype, p.id, ...p.views.map(v => v.name), ...T.flatMap((_, k) => [p.lg[k], p.sm[k]])])];
+  const a = html("a", { href: URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(quote).join(",")).join("\r\n")], { type: "text/csv" })), download: "root_traits.csv" }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+const wanted = P.findIndex(p => p.id === decodeURIComponent(location.hash.slice(1)));
+if (wanted >= 0) state.plant = wanted;
+showPlant(); update();
+</script>
+</body>
+</html>
